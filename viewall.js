@@ -1,0 +1,62 @@
+import {React,useEffect,useState} from 'react';
+export default function Viewall(){
+    const [data,setData]= useState([]);
+    const [msg,setMsg] = useState("");
+
+    const fetchAll=async()=>{
+        try{
+            const data=await fetch("http://localhost:5000/api/books/all");
+            const res = await data.json();
+
+            if (res){
+                setData(res.data);
+                setMsg(res.msg);
+            }
+            setMsg(res.msg);
+        }catch(err){
+            setMsg("Error");
+        }
+    }
+
+    useEffect(
+        ()=>{
+            fetchAll();
+        },[]
+    );
+
+    return (
+        <>
+        {msg&& <p>{msg}</p>}
+        {
+            data.length>0 ?(
+                <table border="1" >
+                    <thead>
+                        <tr>
+                            <th>BLOOD ID</th>
+                            <th>DONAR Name</th>
+                            <th>Publisher Name</th>
+                            <th>Date of Publish</th>
+                            <th>No. of Pages</th>
+                            <th>Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {data.map((book, index) => (
+                        <tr key={index}>
+                            <td>{book.bookId}</td>
+                            <td>{book.bookName}</td>
+                            <td>{book.pubName}</td>
+                            <td>{book.dop}</td>
+                            <td>{book.noPages}</td>
+                            <td>{book.cost}</td>
+                        </tr>
+                        ))}
+                    </tbody>
+                </table>
+            ) : (
+                !data && <p> No Records Found.</p>
+            )
+        }
+        </>
+    )
+}
